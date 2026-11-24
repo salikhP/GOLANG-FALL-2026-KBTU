@@ -14,6 +14,8 @@
 
 9. [Lecture 09 — Goroutines and the Go Scheduler](./lectures/09-goroutines-go-scheduler/README.md)
 10. [Lecture 10 — Synchronization and Goroutine Leaks](./lectures/10-synchronization/README.md)
+11. [Lecture 11 — Channels and Select](./lectures/11-channels-select/README.md)
+12. [Lecture 12 — Context and Concurrency Patterns](./lectures/12-context-concurrency-patterns/README.md)
 
 ## Checkpoints (SIS)
 
