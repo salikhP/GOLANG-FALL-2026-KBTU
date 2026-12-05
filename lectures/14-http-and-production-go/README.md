@@ -1,0 +1,134 @@
+# Lecture 14 - HTTP and Production Go
+
+## Learning Outcomes
+
+- Understand the HTTP request-response communication model
+- Identify the main components of HTTP requests and responses
+- Understand common HTTP methods and status codes
+- Create and run an HTTP server using `net/http`
+- Understand the purpose of `http.Handler` and `http.HandlerFunc`
+- Use `http.ServeMux` to register and route HTTP requests
+- Define routes with HTTP methods and path parameters
+- Read request headers, query parameters, and request bodies
+- Decode JSON request bodies into Go structs
+- Encode Go structs into JSON responses
+- Set response headers and HTTP status codes
+- Understand how Go handles HTTP requests concurrently
+- Access the context associated with an HTTP request using `r.Context()`
+- Handle request cancellation and client disconnection
+- Propagate request context through application layers
+- Define and use HTTP middleware
+- Compose multiple middleware functions and understand their execution order
+- Understand the importance of timeouts in production applications
+- Apply request processing deadlines using `context.WithTimeout`
+- Configure HTTP client and server timeouts
+- Understand the purpose of graceful shutdown
+- Handle operating system signals using `signal.NotifyContext`
+- Shut down an HTTP server using `http.Server.Shutdown`
+- Understand the purpose of observability in production systems
+- Use structured logging with `log/slog`
+- Distinguish between logs, metrics, and traces
+- Understand the purpose of health checks, liveness, and readiness
+
+## Key Ideas
+
+- HTTP is a protocol used for communication between clients and servers through requests and responses
+- An HTTP request contains a method, request target, headers, and an optional body
+- An HTTP response contains a status code, headers, and an optional body
+- HTTP methods describe the intended operation on a resource
+- HTTP status codes communicate the outcome of a request
+- REST is an architectural style commonly used when designing HTTP APIs
+- JSON is a commonly used data exchange format in HTTP APIs
+- The `net/http` package provides functionality for building both HTTP servers and clients
+- The `http.Handler` interface defines a single method, `ServeHTTP(http.ResponseWriter, *http.Request)`
+- `http.HandlerFunc` adapts an ordinary function with the appropriate signature into an implementation of `http.Handler`
+- `http.Request` represents an HTTP request and provides access to its method, URL, headers, body, and context
+- `http.ResponseWriter` is an interface used to construct and send an HTTP response
+- Response headers should generally be set before writing the response status or body
+- Writing a response body without explicitly setting a status code implicitly sends `200 OK`
+- `http.ServeMux` matches incoming requests to registered handlers
+- Since Go 1.22, `http.ServeMux` supports method-based routing and path parameters
+- Path parameters can be accessed using `r.PathValue()`
+- Query parameters can be accessed using `r.URL.Query()`
+- `json.NewDecoder()` can decode JSON directly from a request body
+- `json.NewEncoder()` can encode Go values directly into an HTTP response
+- Incoming request data should be validated before executing business logic
+- Go's HTTP server supports concurrent request handling without requiring developers to manually create a goroutine for each request
+- Shared mutable state accessed by concurrent handlers must be properly synchronized
+- Every incoming HTTP request has an associated context accessible through `r.Context()`
+- The request context is canceled when the client connection closes, the request is canceled, or the handler returns
+- Context cancellation is cooperative and does not forcibly terminate a function or goroutine
+- Request context should be propagated through handlers, services, repositories, and external API calls
+- Replacing a request context with `context.Background()` breaks its cancellation and deadline propagation
+- Middleware wraps an HTTP handler and can execute logic before or after the wrapped handler
+- A common middleware signature is `func(http.Handler) http.Handler`
+- Middleware can prevent further request processing by returning without calling `next.ServeHTTP()`
+- Middleware is commonly used for logging, authentication, authorization, rate limiting, metrics collection, and panic recovery
+- Multiple middleware functions can be composed into a middleware chain
+- Middleware execution order affects application behavior
+- Timeouts help prevent excessive resource consumption caused by slow or unresponsive operations
+- `context.WithTimeout()` creates a derived context with a time limit
+- Derived contexts inherit cancellation and deadline restrictions from their parent contexts
+- The cancellation function returned by `context.WithTimeout()` should be called when the operation finishes
+- Propagating a context allows multiple operations to share the same request time budget
+- `http.Client.Timeout` limits the overall duration of an outgoing HTTP request, including reading the response body
+- `http.NewRequestWithContext()` associates an outgoing HTTP request with a context
+- HTTP clients should generally be reused across requests
+- HTTP response bodies should be closed after use
+- `http.Server` allows explicit configuration of HTTP server behavior
+- `ReadHeaderTimeout` limits the time allowed to read request headers
+- `ReadTimeout` limits the time allowed to read the entire request, including its body
+- `WriteTimeout` sets a deadline for writing the response
+- `IdleTimeout` limits how long a keep-alive connection waits for the next request
+- HTTP server read and write timeouts do not automatically terminate handler execution
+- Graceful shutdown allows active requests to finish before the application terminates
+- `SIGINT` and `SIGTERM` are commonly used signals to initiate application shutdown
+- `signal.NotifyContext()` provides a context that is canceled when a specified operating system signal is received
+- `http.Server.Shutdown()` closes listeners and idle connections and waits for active connections to become idle
+- A separate, non-canceled context should be used to define the graceful shutdown deadline
+- `http.ErrServerClosed` is an expected error returned by `ListenAndServe()` after server shutdown
+- Graceful HTTP server shutdown does not automatically manage background workers or hijacked connections
+- Observability helps developers understand the internal behavior of a running application through the information it produces
+- Logs describe individual events, metrics provide numerical measurements, and traces describe request execution across operations and services
+- Structured logging represents log information as key-value attributes rather than only plain text messages
+- The `log/slog` package provides structured logging functionality in the Go standard library
+- Common logging levels are `DEBUG`, `INFO`, `WARN`, and `ERROR`
+- Sensitive information such as passwords and access tokens should not be included in application logs
+- Logging middleware can be used to record HTTP request information and execution duration
+- Request rate, error rate, and request duration are fundamental metrics for monitoring HTTP services
+- Latency percentiles such as p50, p95, and p99 help describe the distribution of request response times
+- Distributed tracing helps identify which operations or services contribute to request latency
+- Health checks allow infrastructure to determine the operational state of an application
+- Liveness indicates whether an application is alive, while readiness indicates whether it is prepared to receive traffic
+- Production applications must consider correctness, security, reliability, performance, and observability in addition to functional requirements
+
+## Materials
+
+- [Lecture board: Group 1](./Lecture-G1.pdf)
+- [Lecture board: Group 2](./Lecture-G2.pdf)
+
+## References
+
+- [MDN: Overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview)
+- [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods)
+- [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+- [Go Documentation: net/http](https://pkg.go.dev/net/http)
+- [Go Documentation: http.Handler](https://pkg.go.dev/net/http#Handler)
+- [Go Documentation: http.HandlerFunc](https://pkg.go.dev/net/http#HandlerFunc)
+- [Go Documentation: http.Request](https://pkg.go.dev/net/http#Request)
+- [Go Documentation: http.ResponseWriter](https://pkg.go.dev/net/http#ResponseWriter)
+- [Go Documentation: http.ServeMux](https://pkg.go.dev/net/http#ServeMux)
+- [Go Documentation: encoding/json](https://pkg.go.dev/encoding/json)
+- [Go Blog: Routing Enhancements for Go 1.22](https://go.dev/blog/routing-enhancements)
+- [Go Blog: Go Concurrency Patterns: Context](https://go.dev/blog/context)
+- [Go Documentation: context](https://pkg.go.dev/context)
+- [Go Documentation: Canceling in-progress operations](https://go.dev/doc/database/cancel-operations)
+- [Go Documentation: http.Client](https://pkg.go.dev/net/http#Client)
+- [Go Documentation: http.Server](https://pkg.go.dev/net/http#Server)
+- [Go Documentation: http.Server.Shutdown](https://pkg.go.dev/net/http#Server.Shutdown)
+- [Go Documentation: signal.NotifyContext](https://pkg.go.dev/os/signal#NotifyContext)
+- [Go Documentation: log/slog](https://pkg.go.dev/log/slog)
+- [Go Blog: Structured Logging with slog](https://go.dev/blog/slog)
+- [OpenTelemetry: Observability Primer](https://opentelemetry.io/docs/concepts/observability-primer/)
+- [Prometheus: Metric Types](https://prometheus.io/docs/concepts/metric_types/)
+- [Kubernetes: Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/)

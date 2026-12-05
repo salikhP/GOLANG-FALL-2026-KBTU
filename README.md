@@ -16,6 +16,8 @@
 10. [Lecture 10 — Synchronization and Goroutine Leaks](./lectures/10-synchronization/README.md)
 11. [Lecture 11 — Channels and Select](./lectures/11-channels-select/README.md)
 12. [Lecture 12 — Context and Concurrency Patterns](./lectures/12-context-concurrency-patterns/README.md)
+13. [Lecture 13 — Testing and Performance](./lectures/13-testing-and-performance/README.md)
+14. [Lecture 14 — HTTP and Production Go](./lectures/14-http-and-production-go)
 
 ## Checkpoints (SIS)
 
